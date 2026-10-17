@@ -1,39 +1,44 @@
 # 开发与发布
 
-核对日期：2026-10-17，基线 [e151955](https://github.com/zxl123456123/control-everything/commit/e151955cbba62ebe5a5694c096080e3136582438)。
+开发环境、目录归属和测试命令见 [贡献指南](https://github.com/zxl123456123/control-everything/blob/main/.github/CONTRIBUTING.md)。当前按仓库约定执行本地检查；提交代码不会自动触发下面的 Actions。
 
-## Actions 里有什么
+## Actions 分别做什么
 
-| 工作流 | 用途 | 触发方式 | 本次核对结果 |
-|---|---|---|---|
-| [repository-checks](https://github.com/zxl123456123/control-everything/actions/workflows/ci.yml) | 测试、构建、目录与依赖检查、敏感内容检查 | 手动运行 | 旧提交有成功与失败记录；基线 e151955 的 check-runs 为 0 |
-| [windows-technical-prerelease](https://github.com/zxl123456123/control-everything/actions/workflows/release.yml) | 构建、安装验收，再发布 Windows 技术预发布 | 手动输入已合入 main 的完整提交 SHA | 已配置；查询未见运行记录，Release 列表为空 |
+| 工作流 | 用途 | 怎么运行 |
+|---|---|---|
+| [repository-checks](https://github.com/zxl123456123/control-everything/actions/workflows/ci.yml) | 检查测试、构建、目录依赖及敏感内容 | 在 Actions 页面手动运行 |
+| [windows-technical-prerelease](https://github.com/zxl123456123/control-everything/actions/workflows/release.yml) | 构建安装包、测试安装后的产品、发布 Windows 预览版 | 手动输入已合入 main 的完整提交编号（SHA） |
 
-当前日常提交不会自动触发这两套工作流。它们没有被作为当前快速开发阶段 main 的必过门槛；本页不改动这一政策。
+第一套工作流包含四项检查：
 
-### repository-checks 的四项工作
+- `windows-tests`：TypeScript 生成物、Python 包、Rust 检查与构建，以及 Python 和前端测试。
+- `architecture-boundaries`：文件放置位置、Python 模块依赖方向和隔离检查。
+- `new-content-checks`：检查选定提交相对第一父提交新增的内容，防止私人资料或密钥进入仓库。
+- `release-readiness`：检查全部已跟踪文件是否适合公开发布。当前手动运行时会执行；历史自动运行中曾跳过。
 
-- **windows-tests**：TypeScript 生成物检查、Python 包构建、Rust 检查及构建、Python 与前端测试。
-- **architecture-boundaries**：文件归属、Python 导入方向和隔离验证。
-- **new-content-checks**：对所选提交与第一父提交之间的新增内容做隐私与秘密检查。
-- **release-readiness**：检查当前全部跟踪文件的发布候选范围。旧自动运行记录中这项被跳过；目前手动触发时会执行。
+发布工作流先确认目标提交已合入 main，且同一提交的前三项检查成功，再构建、安装验收和发布。只有发布步骤有写入 Release 的权限；公开文件附校验摘要。
 
-最近一次[成功运行](https://github.com/zxl123456123/control-everything/actions/runs/39032735637)只证明 f8bdc6a 的前三项成功，不能声称完整候选扫描或当前 main 全部通过。
+## 现在发布到哪一步了
 
-### 发布链路已经写好，但尚未证明全流程跑通
+[0.1.0a1 Windows 开发预览版](https://github.com/zxl123456123/control-everything/releases/tag/v0.1.0a1)已经发布，源码来自 `a540723d97892c80fb21ddfabd6c1be7e433c97b`。发布说明记录了当前 Windows x64 机器上的安装验证，包括不含开发工具的 PATH、两份独立数据、14 个网页资源、原生观察、备份恢复、维护阻止、同版本重装和卸载后保留数据。
 
-发布前核对目标提交已合入 main，并具有同一 SHA 的三项成功检查。然后构建 wheel、原生组件和 Windows 安装器，运行安装产品验收，输出固定公开文件及校验摘要；发布 job 才具有写入 Release 的权限。
+安装器和原生组件尚未签名。干净 Win10/Win11、不同版本升级回退、真实 SSH/Agent/桌面返回及在线资讯的完整验收仍未完成。以 [发布说明](https://github.com/zxl123456123/control-everything/releases/tag/v0.1.0a1) 和 [安装指南](https://github.com/zxl123456123/control-everything/blob/main/docs/windows.md)列出的范围为准。
 
-因此，下一次正式尝试应先对选定 main 提交手动运行 repository-checks，处理失败后再决定是否启动发布。**本轮没有触发构建、安装或发布，也没有新建 tag。**
+截至 2026-10-17，发布 Actions 的运行次数仍为 0。已有安装包不能证明这套自动发布流程跑通过。后续候选版本继续按 [#17](https://github.com/zxl123456123/control-everything/issues/17) 检查固定提交，按 [#18](https://github.com/zxl123456123/control-everything/issues/18) 验证安装和发布准备；由维护者选择版本并决定发布。
 
-安装器和观察程序目前未签名；托管 runner 的受控环境不等于完整的干净 Windows 10/11、两版本升级回退和真实外部接入矩阵。具体范围见[安装维护指南](https://github.com/zxl123456123/control-everything/blob/main/guide/windows.md)。
+<details>
+<summary>历史检查记录</summary>
 
-## 提需求和说明改动
+[最近一次成功运行](https://github.com/zxl123456123/control-everything/actions/runs/39032735637)对应旧提交 `f8bdc6a`：前三项检查成功，`release-readiness` 跳过。它不能证明后续目录调整或当前 main 全部通过。
 
-需求说明场景、期望行为和验收；PR 说明为什么改、实际改动、实际验证及遗留。模板变更在 [PR #8](https://github.com/zxl123456123/control-everything/pull/8)，是否生效以该 PR 的合并状态为准。
+[历史失败运行](https://github.com/zxl123456123/control-everything/actions/runs/39026933018)曾在 Python 测试步骤失败，后续其他提交有成功记录。
 
-完整开发命令以[贡献指南](https://github.com/zxl123456123/control-everything/blob/main/.github/CONTRIBUTING.md)为准。当前生产包是 `src/control_everything`，开发脚本位于 `tools/scripts`，公开示例位于 `guide/examples`。
+早期 Wiki 核对 `e151955` 时，没有该提交的 check-runs，也没有公开 Release。后来发布了 0.1.0a1；早期结论仅作为历史记录。
 
-## 这次资料整理的限制
+</details>
 
-这是基于代码、文档、Git 历史和 GitHub API 的核对。本轮没有重跑产品全套测试，不把文档核对算作运行验收。未来定时整理或自动发布需要另行约定；目前没有设置。
+## 怎样说明需求和改动
+
+Issue 先写遇到什么问题、希望怎样使用、如何判断做好了。PR 写改动原因、实际变化、检查结果和未解决的问题。中文模板仍在 [PR #8](https://github.com/zxl123456123/control-everything/pull/8) 中，尚未合并。
+
+生产 Python 包位于 `src/control_everything`，开发脚本位于 `tools/scripts`，公开示例位于 `docs/examples`。本次只核对资料，没有触发构建、安装或发布，也没有设置定时同步。
