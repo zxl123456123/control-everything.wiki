@@ -1,0 +1,6 @@
+- [项目首页](https://github.com/zxl123456123/control-everything/wiki)
+- [核心建设记录](https://github.com/zxl123456123/control-everything/wiki/Core-builds)
+- [开发与发布](https://github.com/zxl123456123/control-everything/wiki/Development-and-release)
+- [后续方向](https://github.com/zxl123456123/control-everything/wiki/Roadmap)
+- [使用指南](https://github.com/zxl123456123/control-everything/blob/main/guide/usage.md)
+- [开发看板](https://github.com/users/zxl123456123/projects/1)
